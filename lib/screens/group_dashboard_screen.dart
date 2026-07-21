@@ -244,6 +244,27 @@ class _GroupDashboardScreenState extends State<GroupDashboardScreen>
   }
 
   Future<void> _deleteExpense(Expense expense) async {
+    final confirm = await showCupertinoDialog<bool>(
+      context: context,
+      builder: (ctx) => CupertinoAlertDialog(
+        title: const Text('Delete Expense?'),
+        content: const Text('This action cannot be undone. Are you sure you want to permanently delete this expense?'),
+        actions: [
+          CupertinoDialogAction(
+            child: const Text('Cancel'),
+            onPressed: () => Navigator.pop(ctx, false),
+          ),
+          CupertinoDialogAction(
+            isDestructiveAction: true,
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true) return;
+
     setState(() => _deletingIds.add(expense.id));
     try {
       await ExpensesService.deleteExpense(expense.id);

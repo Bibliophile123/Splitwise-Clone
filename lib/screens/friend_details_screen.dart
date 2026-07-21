@@ -154,6 +154,27 @@ class _FriendDetailsScreenState extends State<FriendDetailsScreen> {
             isDestructiveAction: true,
             onPressed: () async {
               Navigator.pop(context);
+              final confirm = await showCupertinoDialog<bool>(
+                context: context,
+                builder: (ctx) => CupertinoAlertDialog(
+                  title: const Text('Remove Friend?'),
+                  content: Text('Are you sure you want to remove ${widget.friend.displayName} from your friends list?'),
+                  actions: [
+                    CupertinoDialogAction(
+                      child: const Text('Cancel'),
+                      onPressed: () => Navigator.pop(ctx, false),
+                    ),
+                    CupertinoDialogAction(
+                      isDestructiveAction: true,
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: const Text('Remove'),
+                    ),
+                  ],
+                ),
+              );
+
+              if (confirm != true) return;
+
               final reqId = await FriendsService.getFriendRequestId(widget.friend.id);
               if (reqId != null) {
                 await FriendsService.removeOrCancel(reqId);
@@ -168,6 +189,27 @@ class _FriendDetailsScreenState extends State<FriendDetailsScreen> {
             isDestructiveAction: true,
             onPressed: () async {
               Navigator.pop(context);
+              final confirm = await showCupertinoDialog<bool>(
+                context: context,
+                builder: (ctx) => CupertinoAlertDialog(
+                  title: const Text('Block User?'),
+                  content: Text('Are you sure you want to block ${widget.friend.displayName}? You will no longer be able to interact with them.'),
+                  actions: [
+                    CupertinoDialogAction(
+                      child: const Text('Cancel'),
+                      onPressed: () => Navigator.pop(ctx, false),
+                    ),
+                    CupertinoDialogAction(
+                      isDestructiveAction: true,
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: const Text('Block'),
+                    ),
+                  ],
+                ),
+              );
+
+              if (confirm != true) return;
+
               await FriendsService.blockUser(widget.friend.id);
               if (mounted) {
                 Navigator.of(this.context).pop();
