@@ -59,10 +59,8 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
-
     return CupertinoPageScaffold(
-      backgroundColor: isDark ? CupertinoColors.systemBackground : CupertinoColors.systemGroupedBackground,
+      backgroundColor: CupertinoColors.transparent,
       navigationBar: CupertinoNavigationBar(
         backgroundColor: const Color(0x00000000),
         middle: const Text('New Group'),
@@ -156,3 +154,4 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
     );
   }
 }
+

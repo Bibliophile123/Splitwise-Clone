@@ -78,10 +78,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
-
     return CupertinoPageScaffold(
-      backgroundColor: isDark ? CupertinoColors.systemBackground : CupertinoColors.systemGroupedBackground,
+      backgroundColor: CupertinoColors.transparent,
       navigationBar: CupertinoNavigationBar(
         middle: const Text('Notifications'),
         trailing: CupertinoButton(
@@ -247,3 +245,4 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     );
   }
 }
+

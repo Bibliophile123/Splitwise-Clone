@@ -177,10 +177,8 @@ class _ExpensesScreenState extends State<ExpensesScreen>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
-
     return CupertinoPageScaffold(
-      backgroundColor: isDark ? CupertinoColors.systemBackground : CupertinoColors.systemGroupedBackground,
+      backgroundColor: CupertinoColors.transparent,
       child: CustomScrollView(
         slivers: [
           CupertinoSliverNavigationBar(largeTitle: const Text('Expenses')),
@@ -378,10 +376,9 @@ class _ExpenseDetailScreenState extends State<_ExpenseDetailScreen> {
   Widget build(BuildContext context) {
     final expense = widget.expense;
     final nameOf = widget.nameOf;
-    final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
 
     return CupertinoPageScaffold(
-      backgroundColor: isDark ? CupertinoColors.systemBackground : CupertinoColors.systemGroupedBackground,
+      backgroundColor: CupertinoColors.transparent,
       navigationBar: CupertinoNavigationBar(
         backgroundColor: const Color(0x00000000),
         middle: Text(expense.description),
@@ -514,3 +511,4 @@ class _ExpenseDetailScreenState extends State<_ExpenseDetailScreen> {
     );
   }
 }
+

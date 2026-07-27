@@ -287,182 +287,444 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
+    final labelColor = CupertinoColors.label.resolveFrom(context);
+    final secondaryLabelColor = CupertinoColors.secondaryLabel.resolveFrom(context);
 
     return CupertinoPageScaffold(
-      backgroundColor: isDark ? const Color(0xFF000000) : const Color(0xFFF2F2F7),
-      navigationBar: CupertinoNavigationBar(
-        backgroundColor: const Color(0x00000000),
-        middle: Text(widget.expenseId == null ? 'Add Expense' : 'Edit Expense'),
-        leading: CupertinoButton(
-          padding: EdgeInsets.zero,
-          onPressed: haptic(() => Navigator.of(context).pop()),
-          child: const Text('Cancel'),
-        ),
-        trailing: _submitting
-            ? const CupertinoActivityIndicator()
-            : CupertinoButton(
+      backgroundColor: CupertinoColors.transparent,
+      child: SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                // Custom Glass Header
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  child: GlassCard(
+                    borderRadius: 20,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        CupertinoButton(
+                          padding: EdgeInsets.zero,
+                          minimumSize: Size.zero,
+                          onPressed: () {
+                            AppHaptics.light();
+                            Navigator.of(context).pop();
+                          },
+                          child: const Text('Cancel', style: TextStyle(fontSize: 16)),
+                        ),
+                        Text(
+                          widget.expenseId == null ? 'Add Expense' : 'Edit Expense',
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            color: labelColor,
+                          ),
+                        ),
+                        _submitting
+                            ? const CupertinoActivityIndicator()
+                            : CupertinoButton(
+                                padding: EdgeInsets.zero,
+                                minimumSize: Size.zero,
+                                onPressed: () {
+                                  AppHaptics.medium();
+                                  _submit();
+                                },
+                                child: const Text('Save', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                              ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // Main Content Scroll
+                Expanded(
+                  child: _loading
+                      ? const Center(child: CupertinoActivityIndicator())
+                      : ListView(
+                          padding: const EdgeInsets.only(left: 16, right: 16, bottom: 40),
+                          children: [
+                            if (_error != null) ...[
+                              ErrorBanner(message: _error),
+                              const SizedBox(height: 16),
+                            ],
+
+                            // Hero Amount
+                            GlassCard(
+                              borderRadius: 24,
+                              padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 24),
+                              child: Column(
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                                    textBaseline: TextBaseline.alphabetic,
+                                    children: [
+                                      Text(
+                                        '${widget.currency} ',
+                                        style: TextStyle(
+                                          fontSize: 24,
+                                          fontWeight: FontWeight.w600,
+                                          color: secondaryLabelColor,
+                                        ),
+                                      ),
+                                      IntrinsicWidth(
+                                        child: CupertinoTextField(
+                                          controller: _totalController,
+                                          placeholder: '0.00',
+                                          placeholderStyle: TextStyle(
+                                            fontSize: 48,
+                                            fontWeight: FontWeight.w800,
+                                            color: labelColor.withValues(alpha: 0.2),
+                                          ),
+                                          style: TextStyle(
+                                            fontSize: 48,
+                                            fontWeight: FontWeight.w800,
+                                            color: labelColor,
+                                          ),
+                                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                          decoration: null,
+                                          textAlign: TextAlign.center,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 24),
+                                  
+                                  // Description
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      color: isDark ? CupertinoColors.white.withValues(alpha: 0.05) : CupertinoColors.black.withValues(alpha: 0.03),
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        CupertinoButton(
+                                          padding: const EdgeInsets.all(12),
+                                          onPressed: _pickCategory,
+                                          child: Container(
+                                            padding: const EdgeInsets.all(8),
+                                            decoration: BoxDecoration(
+                                              color: CupertinoColors.activeBlue.withValues(alpha: 0.15),
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: Icon(iconForCategory(_category.wireValue), size: 20),
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: CupertinoTextField(
+                                            controller: _descriptionController,
+                                            placeholder: 'What was this for?',
+                                            style: TextStyle(fontSize: 16, color: labelColor),
+                                            decoration: null,
+                                          ),
+                                        ),
+                                        CupertinoButton(
+                                          padding: const EdgeInsets.all(12),
+                                          onPressed: _uploadingReceipt ? null : _pickReceipt,
+                                          child: _uploadingReceipt 
+                                              ? const CupertinoActivityIndicator() 
+                                              : Icon(
+                                                  CupertinoIcons.camera_fill,
+                                                  color: _receiptUrl == null ? secondaryLabelColor : CupertinoColors.activeGreen,
+                                                ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            
+                            const SizedBox(height: 20),
+
+                            // Split Summary (Tap to expand)
+                            GestureDetector(
+                              onTap: () {
+                                AppHaptics.selection();
+                                _showAdvancedSplitSheet(context);
+                              },
+                              child: GlassCard(
+                                borderRadius: 16,
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(8),
+                                      decoration: BoxDecoration(
+                                        color: CupertinoColors.activeGreen.withValues(alpha: 0.15),
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: const Icon(CupertinoIcons.arrow_2_squarepath, color: CupertinoColors.activeGreen, size: 20),
+                                    ),
+                                    const SizedBox(width: 16),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            _multiplePayers ? 'Multiple people paid' : 'Paid by ${_payerName()}',
+                                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: labelColor),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            'Split ${_strategy.shortLabel.toLowerCase()}',
+                                            style: TextStyle(fontSize: 13, color: secondaryLabelColor),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Icon(CupertinoIcons.chevron_right, color: secondaryLabelColor, size: 16),
+                                  ],
+                                ),
+                              ),
+                            ),
+
+                            const SizedBox(height: 20),
+
+                            // Participants Title
+                            Padding(
+                              padding: const EdgeInsets.only(left: 8, bottom: 12),
+                              child: Text(
+                                'Participants',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: secondaryLabelColor,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                            ),
+
+                            // Participants List
+                            GlassCard(
+                              borderRadius: 20,
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: Column(
+                                children: [
+                                  for (int i = 0; i < _members.length; i++)
+                                    _buildParticipantRow(context, _members[i], i < _members.length - 1),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
+              ],
+            ),
+          ),
+    );
+  }
+
+  String _payerName() {
+    if (_payerId == null) return 'someone';
+    final m = _members.firstWhere((m) => m.id == _payerId, orElse: () => AppUser(id: '', email: '', displayName: 'Someone', avatarUrl: null));
+    return m.displayName;
+  }
+
+  Widget _buildParticipantRow(BuildContext context, AppUser m, bool hasBorder) {
+    final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
+    final labelColor = CupertinoColors.label.resolveFrom(context);
+    final selected = _participantIds.contains(m.id);
+    
+    if (_strategy != SplitStrategy.equal && !selected) {
+      _participantIds.add(m.id);
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        border: hasBorder ? Border(bottom: BorderSide(color: labelColor.withValues(alpha: 0.05), width: 1)) : null,
+      ),
+      child: CupertinoListTile.notched(
+        leadingSize: 36,
+        leadingToTitle: 12,
+        leading: UserAvatar(url: m.avatarUrl, size: 36),
+        title: Text(m.displayName, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: labelColor)),
+        trailing: _strategy == SplitStrategy.equal
+            ? CupertinoButton(
                 padding: EdgeInsets.zero,
-                onPressed: haptic(_submit),
-                child: const Text('Save'),
+                minimumSize: Size.zero,
+                onPressed: () {
+                  AppHaptics.selection();
+                  setState(() {
+                    if (selected) {
+                      _participantIds.remove(m.id);
+                    } else {
+                      _participantIds.add(m.id);
+                    }
+                  });
+                },
+                child: Icon(
+                  selected ? CupertinoIcons.checkmark_alt_circle_fill : CupertinoIcons.circle,
+                  color: selected ? CupertinoColors.activeBlue : labelColor.withValues(alpha: 0.2),
+                  size: 24,
+                ),
+              )
+            : SizedBox(
+                width: 100,
+                child: CupertinoTextField(
+                  controller: _perPersonControllerFor(m.id),
+                  placeholder: _strategy == SplitStrategy.percent ? '0%' : '0.00',
+                  textAlign: TextAlign.right,
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: labelColor),
+                  decoration: BoxDecoration(
+                    color: isDark ? CupertinoColors.white.withValues(alpha: 0.05) : CupertinoColors.black.withValues(alpha: 0.05),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                ),
               ),
       ),
-      child: _loading
-              ? const Center(child: CupertinoActivityIndicator())
-              : SafeArea(
-                  child: ListView(
-                    padding: const EdgeInsets.only(bottom: 24),
-                    children: [
-                      ErrorBanner(message: _error),
-                  CupertinoListSection.insetGrouped(
-                    children: [
-                      CupertinoTextFormFieldRow(
-                        controller: _descriptionController,
-                        placeholder: 'Description',
-                      ),
-                      CupertinoTextFormFieldRow(
-                        controller: _totalController,
-                        prefix: Text(widget.currency),
-                        placeholder: 'Total amount',
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
+    );
+  }
+
+  void _showAdvancedSplitSheet(BuildContext context) {
+    showCupertinoModalPopup(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          final isDark = CupertinoTheme.brightnessOf(ctx) == Brightness.dark;
+          final labelColor = CupertinoColors.label.resolveFrom(ctx);
+          final bg = isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF2F2F7);
+
+          return Container(
+            height: MediaQuery.of(ctx).size.height * 0.85,
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            ),
+            child: SafeArea(
+              child: Column(
+                children: [
+                  // Sheet Header
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    decoration: BoxDecoration(
+                      border: Border(bottom: BorderSide(color: labelColor.withValues(alpha: 0.1))),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const SizedBox(width: 60),
+                        Text('Split Options', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: labelColor)),
+                        CupertinoButton(
+                          padding: EdgeInsets.zero,
+                          minimumSize: Size.zero,
+                          onPressed: () {
+                            AppHaptics.light();
+                            Navigator.of(ctx).pop();
+                            setState(() {}); // refresh parent
+                          },
+                          child: const Text('Done', style: TextStyle(fontWeight: FontWeight.w600)),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                  CupertinoListSection.insetGrouped(
-                    children: [
-                      CupertinoListTile.notched(
-                        leading: Icon(iconForCategory(_category.wireValue)),
-                        title: const Text('Category'),
-                        additionalInfo: Text(_category.label),
-                        trailing: const CupertinoListTileChevron(),
-                        onTap: _pickCategory,
-                      ),
-                      CupertinoListTile.notched(
-                        leading: const Icon(CupertinoIcons.camera),
-                        title: Text(
-                          _receiptUrl == null
-                              ? 'Add Receipt Photo'
-                              : 'Receipt Attached',
-                        ),
-                        trailing: _uploadingReceipt
-                            ? const CupertinoActivityIndicator()
-                            : _receiptUrl != null
-                            ? CupertinoButton(
-                                padding: EdgeInsets.zero,
-                                onPressed: () =>
-                                    setState(() => _receiptUrl = null),
-                                child: Text(
-                                  'Remove',
-                                  style: TextStyle(
-                                    color: CupertinoColors.systemRed
-                                        .resolveFrom(context),
-                                  ),
-                                ),
-                              )
-                            : const CupertinoListTileChevron(),
-                        onTap: _uploadingReceipt ? null : _pickReceipt,
-                      ),
-                    ],
-                  ),
-                  CupertinoListSection.insetGrouped(
-                    header: const Text('PAID BY'),
-                    footer: _multiplePayers
-                        ? Text(_paidByFooter())
-                        : null,
-                    children: [
-                      SpringDisclosurePanel(
-                        isExpanded: _multiplePayers,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            for (final m in _members) _paymentRow(m),
-                          ],
-                        ),
-                      ),
-                      SpringDisclosurePanel(
-                        isExpanded: !_multiplePayers,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            for (final m in _members)
+                  
+                  Expanded(
+                    child: ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [
+                        // Who paid
+                        Text('WHO PAID?', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: CupertinoColors.secondaryLabel.resolveFrom(ctx))),
+                        const SizedBox(height: 8),
+                        Container(
+                          decoration: BoxDecoration(
+                            color: isDark ? const Color(0xFF2C2C2E) : CupertinoColors.white,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Column(
+                            children: [
                               CupertinoListTile.notched(
-                                title: Text(m.displayName),
-                                trailing: _payerId == m.id
-                                    ? const Icon(
-                                        CupertinoIcons.check_mark,
-                                        color: CupertinoColors.activeBlue,
-                                      )
-                                    : null,
-                                onTap: () => setState(() {
-                                  AppHaptics.selection();
-                                  _payerId = m.id;
-                                }),
-                              ),
-                          ],
-                        ),
-                      ),
-                      CupertinoListTile.notched(
-                        title: Text(
-                          _multiplePayers
-                              ? 'One person paid'
-                              : 'Split payment between people',
-                          style: const TextStyle(color: CupertinoColors.activeBlue),
-                        ),
-                        onTap: () => setState(() {
-                          AppHaptics.selection();
-                          _multiplePayers = !_multiplePayers;
-                        }),
-                      ),
-                    ],
-                  ),
-                  CupertinoListSection.insetGrouped(
-                    header: const Text('SPLIT STRATEGY'),
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 12,
-                        ),
-                        child: CupertinoSlidingSegmentedControl<SplitStrategy>(
-                          groupValue: _strategy,
-                          children: {
-                            for (final s in SplitStrategy.values)
-                              s: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 2,
-                                  vertical: 6,
-                                ),
-                                child: Text(
-                                  s.shortLabel,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  softWrap: false,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(fontSize: 12),
+                                title: const Text('Multiple people paid'),
+                                trailing: CupertinoSwitch(
+                                  value: _multiplePayers,
+                                  onChanged: (val) {
+                                    AppHaptics.selection();
+                                    setSheetState(() => _multiplePayers = val);
+                                  },
                                 ),
                               ),
-                          },
-                          onValueChanged: (s) {
-                            if (s != null) {
-                              AppHaptics.selection();
-                              setState(() => _strategy = s);
-                            }
-                          },
+                              if (_multiplePayers)
+                                ..._members.map((m) => Container(
+                                      decoration: BoxDecoration(
+                                        border: Border(top: BorderSide(color: labelColor.withValues(alpha: 0.05))),
+                                      ),
+                                      child: CupertinoListTile.notched(
+                                        title: Text(m.displayName, style: TextStyle(color: labelColor)),
+                                        trailing: SizedBox(
+                                          width: 100,
+                                          child: CupertinoTextField(
+                                            controller: _paymentControllerFor(m.id),
+                                            placeholder: '0.00',
+                                            textAlign: TextAlign.right,
+                                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                            decoration: BoxDecoration(
+                                              color: labelColor.withValues(alpha: 0.05),
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ))
+                              else
+                                ..._members.map((m) => Container(
+                                      decoration: BoxDecoration(
+                                        border: Border(top: BorderSide(color: labelColor.withValues(alpha: 0.05))),
+                                      ),
+                                      child: CupertinoListTile.notched(
+                                        title: Text(m.displayName, style: TextStyle(color: labelColor)),
+                                        trailing: _payerId == m.id ? const Icon(CupertinoIcons.checkmark_alt, color: CupertinoColors.activeBlue) : null,
+                                        onTap: () {
+                                          AppHaptics.selection();
+                                          setSheetState(() => _payerId = m.id);
+                                        },
+                                      ),
+                                    )),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  CupertinoListSection.insetGrouped(
-                    header: const Text('PARTICIPANTS'),
-                    footer: Text(_footerFor(_strategy)),
-                    children: [
-                      for (final m in _members) _participantRow(context, m),
-                    ],
+                        
+                        const SizedBox(height: 24),
+                        
+                        // Split Strategy
+                        Text('HOW TO SPLIT?', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: CupertinoColors.secondaryLabel.resolveFrom(ctx))),
+                        const SizedBox(height: 8),
+                        Container(
+                          decoration: BoxDecoration(
+                            color: isDark ? const Color(0xFF2C2C2E) : CupertinoColors.white,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Column(
+                            children: SplitStrategy.values.map((s) {
+                              final isSelected = _strategy == s;
+                              return Container(
+                                decoration: BoxDecoration(
+                                  border: s != SplitStrategy.values.first ? Border(top: BorderSide(color: labelColor.withValues(alpha: 0.05))) : null,
+                                ),
+                                child: CupertinoListTile.notched(
+                                  title: Text(s.shortLabel, style: TextStyle(color: labelColor, fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400)),
+                                  subtitle: Text(_footerFor(s), style: TextStyle(fontSize: 12, color: CupertinoColors.secondaryLabel.resolveFrom(ctx))),
+                                  trailing: isSelected ? const Icon(CupertinoIcons.checkmark_alt, color: CupertinoColors.activeBlue) : null,
+                                  onTap: () {
+                                    AppHaptics.selection();
+                                    setSheetState(() => _strategy = s);
+                                  },
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
+          );
+        },
+      ),
     );
   }
 
@@ -545,73 +807,5 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     SplitStrategy.adjustment =>
       'Enter each person’s +/- adjustment from an equal split.',
   };
-
-  String _paidByFooter() {
-    final total = _decimalOrNull(_totalController.text);
-    var sum = Decimal.zero;
-    for (final m in _members) {
-      sum += _decimalOrNull(_paymentControllerFor(m.id).text) ?? Decimal.zero;
-    }
-    return total == null
-        ? 'Enter how much each person paid.'
-        : 'Payments total $sum of $total.';
-  }
-
-  Widget _paymentRow(AppUser m) {
-    return CupertinoListTile.notched(
-      title: Text(m.displayName),
-      trailing: SizedBox(
-        width: 90,
-        child: CupertinoTextField(
-          controller: _paymentControllerFor(m.id),
-          placeholder: '0.00',
-          textAlign: TextAlign.right,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          onChanged: (_) => setState(() {}),
-        ),
-      ),
-    );
-  }
-
-  Widget _participantRow(BuildContext context, AppUser m) {
-    final selected = _participantIds.contains(m.id);
-    if (_strategy == SplitStrategy.equal) {
-      return CupertinoListTile.notched(
-        title: Text(m.displayName),
-        trailing: selected
-            ? const Icon(
-                CupertinoIcons.check_mark_circled_solid,
-                color: CupertinoColors.activeBlue,
-              )
-            : const Icon(CupertinoIcons.circle),
-        onTap: () => setState(() {
-          AppHaptics.selection();
-          if (selected) {
-            _participantIds.remove(m.id);
-          } else {
-            _participantIds.add(m.id);
-          }
-        }),
-      );
-    }
-    // Every non-EQUAL strategy needs a value per participant, so presence in
-    // the map (not a checkbox) determines participation: typing a value
-    // implicitly includes them.
-    if (!_participantIds.contains(m.id)) _participantIds.add(m.id);
-    return CupertinoListTile.notched(
-      title: Text(m.displayName),
-      trailing: SizedBox(
-        width: 90,
-        child: CupertinoTextField(
-          controller: _perPersonControllerFor(m.id),
-          placeholder: _strategy == SplitStrategy.percent ? '%' : '0.00',
-          textAlign: TextAlign.right,
-          keyboardType: const TextInputType.numberWithOptions(
-            decimal: true,
-            signed: true,
-          ),
-        ),
-      ),
-    );
-  }
 }
+

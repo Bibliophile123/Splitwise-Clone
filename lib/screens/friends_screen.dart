@@ -145,15 +145,12 @@ class _FriendsScreenState extends State<FriendsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
-
     return CupertinoPageScaffold(
-      backgroundColor: isDark ? const Color(0xFF000000) : const Color(0xFFF2F2F7),
+      backgroundColor: CupertinoColors.transparent,
       child: CustomScrollView(
         slivers: [
-          SliverPersistentHeader(
-            pinned: true,
-            delegate: _FriendsHeaderDelegate(
+          SliverToBoxAdapter(
+              child: _FriendsHeader(
               safeTop: MediaQuery.of(context).padding.top,
               onAddTap: _openAddFriend,
               onSearchChanged: (q) => setState(() => _searchQuery = q.toLowerCase()),
@@ -258,7 +255,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
               background: Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 decoration: BoxDecoration(
-                  color: CupertinoColors.destructiveRed,
+                  color: const ui.Color.fromARGB(255, 145, 62, 57),
                   borderRadius: BorderRadius.circular(18),
                 ),
                 alignment: Alignment.centerRight,
@@ -337,43 +334,32 @@ class _FriendsScreenState extends State<FriendsScreen> {
   }
 }
 
-class _FriendsHeaderDelegate extends SliverPersistentHeaderDelegate {
-  _FriendsHeaderDelegate({required this.safeTop, required this.onAddTap, required this.onSearchChanged});
+class _FriendsHeader extends StatelessWidget {
+  const _FriendsHeader({required this.safeTop, required this.onAddTap, required this.onSearchChanged});
   final double safeTop;
   final VoidCallback onAddTap;
   final ValueChanged<String> onSearchChanged;
 
-  @override
-  double get minExtent => safeTop + 88.0; 
-  @override
-  double get maxExtent => safeTop + 100.0;
+  
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
-    final t = (shrinkOffset / (maxExtent - minExtent)).clamp(0.0, 1.0);
+  Widget build(BuildContext context) {
+    final t = 0.0;
     
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: AppColors.pageGradient(context)
-                  .map((c) => c.withValues(alpha: 0.65))
-                  .toList(),
+    return Container(
+      color: CupertinoColors.transparent,
+      padding: EdgeInsets.fromLTRB(16, safeTop + 8, 16, ui.lerpDouble(12, 6, t)!),
+      alignment: Alignment.bottomCenter,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppTheme.barColor.resolveFrom(context),
             ),
-            boxShadow: overlapsContent || t > 0 ? [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              )
-            ] : null,
-          ),
-          padding: EdgeInsets.fromLTRB(16, safeTop + 8, 16, ui.lerpDouble(12, 6, t)!),
-          child: Column(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Column(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               Row(
@@ -407,7 +393,7 @@ class _FriendsHeaderDelegate extends SliverPersistentHeaderDelegate {
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xFF32ADE6), Color(0xFF007AFF)],
+                          colors: [Color(0xFF30D158), Color(0xFF30D158)],
                         ),
                         borderRadius: BorderRadius.circular(20),
                       ),
@@ -423,16 +409,15 @@ class _FriendsHeaderDelegate extends SliverPersistentHeaderDelegate {
                   ),
                 ],
               ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  @override
-  bool shouldRebuild(covariant _FriendsHeaderDelegate oldDelegate) => true;
-}
+  }
 
 // ── Tile sub-widgets ───────────────────────────────────────────────────────────
 
@@ -488,6 +473,8 @@ class _RequestTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final labelColor = CupertinoColors.label.resolveFrom(context);
+
     return GlassCard(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
@@ -500,7 +487,7 @@ class _RequestTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(request.otherUser.displayName, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                Text(request.otherUser.displayName, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: labelColor)),
                 Text(request.otherUser.email ?? '', style: TextStyle(fontSize: 13, color: CupertinoColors.secondaryLabel.resolveFrom(context))),
               ],
             ),
@@ -535,6 +522,8 @@ class _OutgoingTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final labelColor = CupertinoColors.label.resolveFrom(context);
+
     return GlassCard(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -547,7 +536,7 @@ class _OutgoingTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(request.otherUser.displayName, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                Text(request.otherUser.displayName, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: labelColor)),
                 Text('Pending', style: TextStyle(fontSize: 13, color: CupertinoColors.secondaryLabel.resolveFrom(context))),
               ],
             ),
@@ -571,33 +560,17 @@ class _FriendTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gradIndex = request.otherUser.id.hashCode % 3;
-    final grad = [
-      [const Color(0xFF64D2FF), const Color(0xFF2998FF)],
-      [const Color(0xFFFF7A96), const Color(0xFFFF4D79)],
-      [const Color(0xFF7AE096), const Color(0xFF4DD86D)],
-    ][gradIndex];
+    final labelColor = CupertinoColors.label.resolveFrom(context);
+    final secondaryLabelColor = CupertinoColors.secondaryLabel.resolveFrom(context);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: GestureDetector(
         onTap: onTap,
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: grad,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: grad.first.withValues(alpha: 0.40),
-                blurRadius: 18,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
+        child: GlassCard(
+          margin: EdgeInsets.zero,
+          padding: EdgeInsets.zero,
+          borderRadius: 24,
           child: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -611,7 +584,7 @@ class _FriendTile extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.10),
+                      color: labelColor.withValues(alpha: 0.05),
                       width: 18,
                     ),
                   ),
@@ -625,7 +598,7 @@ class _FriendTile extends StatelessWidget {
                   height: 60,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.white.withValues(alpha: 0.07),
+                    color: labelColor.withValues(alpha: 0.03),
                   ),
                 ),
               ),
@@ -638,7 +611,7 @@ class _FriendTile extends StatelessWidget {
                       padding: const EdgeInsets.all(2),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.5), width: 1.5),
+                        border: Border.all(color: labelColor.withValues(alpha: 0.15), width: 1.5),
                       ),
                       child: UserAvatar(url: request.otherUser.avatarUrl, size: 52),
                     ),
@@ -649,8 +622,8 @@ class _FriendTile extends StatelessWidget {
                         children: [
                           Text(
                             request.otherUser.displayName,
-                            style: const TextStyle(
-                              color: CupertinoColors.white,
+                            style: TextStyle(
+                              color: labelColor,
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
                               letterSpacing: -0.3,
@@ -661,7 +634,7 @@ class _FriendTile extends StatelessWidget {
                             Text(
                               request.otherUser.email!,
                               style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.8),
+                                color: secondaryLabelColor,
                                 fontSize: 13,
                               ),
                             ),
@@ -687,16 +660,18 @@ class _BalanceBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final labelColor = CupertinoColors.label.resolveFrom(context);
+
     if (balance == null || balance == Decimal.zero) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.20),
+          color: labelColor.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: const Text(
+        child: Text(
           'settled',
-          style: TextStyle(fontSize: 12, color: CupertinoColors.white, fontWeight: FontWeight.w600),
+          style: TextStyle(fontSize: 12, color: labelColor, fontWeight: FontWeight.w600),
         ),
       );
     }
@@ -706,9 +681,9 @@ class _BalanceBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: owesYou ? 0.30 : 0.15),
+        color: labelColor.withValues(alpha: owesYou ? 0.12 : 0.08),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 0.8),
+        border: Border.all(color: labelColor.withValues(alpha: 0.15), width: 0.8),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -716,14 +691,21 @@ class _BalanceBadge extends StatelessWidget {
         children: [
           Text(
             owesYou ? 'owes you' : 'you owe', 
-            style: TextStyle(fontSize: 10, color: Colors.white.withValues(alpha: 0.8), fontWeight: FontWeight.w600),
+            style: TextStyle(fontSize: 10, color: labelColor.withValues(alpha: 0.8), fontWeight: FontWeight.w600),
           ),
           Text(
             balance!.abs().toStringAsFixed(2), 
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: labelColor),
           ),
         ],
       ),
     );
   }
 }
+
+
+
+
+
+
+

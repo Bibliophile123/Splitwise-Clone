@@ -202,10 +202,8 @@ class _GroupsScreenState extends State<GroupsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
-
     return CupertinoPageScaffold(
-      backgroundColor: isDark ? const Color(0xFF000000) : const Color(0xFFF2F2F7),
+      backgroundColor: CupertinoColors.transparent,
       child: CustomScrollView(
             slivers: [
               SliverPadding(
@@ -218,7 +216,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                         decoration: BoxDecoration(
-                          color: AppColors.pageGradient(context).first.withValues(alpha: 0.75),
+color: AppTheme.barColor.resolveFrom(context),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -236,12 +234,12 @@ class _GroupsScreenState extends State<GroupsScreen> {
                               child: Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
-                                  color: CupertinoColors.activeBlue.withValues(alpha: 0.15),
+                                  color: const Color(0xFF30D158).withValues(alpha: 0.15),
                                   shape: BoxShape.circle,
                                 ),
                                 child: const Icon(
                                   CupertinoIcons.add,
-                                  color: CupertinoColors.activeBlue,
+                                  color: Color(0xFF30D158),
                                   size: 24,
                                 ),
                               ),
@@ -471,12 +469,8 @@ class _GroupTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final initial = group.groupName.isNotEmpty ? group.groupName[0].toUpperCase() : '?';
-    final gradIndex = group.id.hashCode % 3;
-    final grad = [
-      [const Color(0xFF64D2FF), const Color(0xFF2998FF)],
-      [const Color(0xFFFF7A96), const Color(0xFFFF4D79)],
-      [const Color(0xFF7AE096), const Color(0xFF4DD86D)],
-    ][gradIndex];
+    final labelColor = CupertinoColors.label.resolveFrom(context);
+    final secondaryLabelColor = CupertinoColors.secondaryLabel.resolveFrom(context);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
@@ -519,151 +513,137 @@ class _GroupTile extends StatelessWidget {
         ),
         child: GestureDetector(
           onTap: onTap,
-          child: Container(
-            height: 110,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: grad,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: grad.first.withValues(alpha: 0.40),
-                  blurRadius: 18,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            // Decorative circles
-            Positioned(
-              right: -28,
-              top: -28,
-              child: Container(
-                width: 120,
-                height: 120,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.10),
-                    width: 18,
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              right: 28,
-              bottom: -16,
-              child: Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.07),
-                ),
-              ),
-            ),
-
-            // Content
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 20, vertical: 18),
-              child: Row(
+          child: GlassCard(
+            margin: EdgeInsets.zero,
+            padding: EdgeInsets.zero,
+            borderRadius: 24,
+            child: SizedBox(
+              height: 110,
+              child: Stack(
+                clipBehavior: Clip.none,
                 children: [
-                  // Group initial avatar
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.22),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.5),
-                          width: 1.5),
-                    ),
-                    child: Center(
-                      child: Text(
-                        initial,
-                        style: const TextStyle(
-                          color: CupertinoColors.white,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 22,
+                  // Decorative circles
+                  Positioned(
+                    right: -28,
+                    top: -28,
+                    child: Container(
+                      width: 120,
+                      height: 120,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: labelColor.withValues(alpha: 0.05),
+                          width: 18,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 16),
-
-                  // Name + currency
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
+                  Positioned(
+                    right: 28,
+                    bottom: -16,
+                    child: Container(
+                      width: 60,
+                      height: 60,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: labelColor.withValues(alpha: 0.03),
+                      ),
+                    ),
+                  ),
+                  // Content
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+                    child: Row(
                       children: [
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                group.groupName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: CupertinoColors.white,
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 18,
-                                  letterSpacing: -0.3,
-                                ),
+                        // Group initial avatar
+                        Container(
+                          width: 56,
+                          height: 56,
+                          decoration: BoxDecoration(
+                            color: labelColor.withValues(alpha: 0.08),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: labelColor.withValues(alpha: 0.15), width: 1.5),
+                          ),
+                          child: Center(
+                            child: Text(
+                              initial,
+                              style: TextStyle(
+                                color: labelColor,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 22,
                               ),
                             ),
-                            if (isPinned) ...[
-                              const SizedBox(width: 6),
-                              const Icon(CupertinoIcons.pin_fill, color: Colors.white, size: 14),
-                            ],
-                            if (isFavorite) ...[
-                              const SizedBox(width: 6),
-                              const Icon(CupertinoIcons.heart_solid, color: Colors.white, size: 14),
-                            ],
-                          ],
+                          ),
                         ),
-                        const SizedBox(height: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.20),
-                            borderRadius: BorderRadius.circular(12),
+                        const SizedBox(width: 16),
+                        // Name + currency
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      group.groupName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: labelColor,
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 18,
+                                        letterSpacing: -0.3,
+                                      ),
+                                    ),
+                                  ),
+                                  if (isPinned) ...[
+                                    const SizedBox(width: 6),
+                                    Icon(CupertinoIcons.pin_fill, color: labelColor, size: 14),
+                                  ],
+                                  if (isFavorite) ...[
+                                    const SizedBox(width: 6),
+                                    Icon(CupertinoIcons.heart_solid, color: labelColor, size: 14),
+                                  ],
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: labelColor.withValues(alpha: 0.08),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  group.currency,
+                                  style: TextStyle(
+                                    color: labelColor,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                          child: Text(
-                            group.currency,
-                            style: const TextStyle(
-                              color: CupertinoColors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
+                        ),
+                        Icon(
+                          CupertinoIcons.chevron_right,
+                          color: secondaryLabelColor,
+                          size: 18,
                         ),
                       ],
                     ),
                   ),
-
-                  Icon(
-                    CupertinoIcons.chevron_right,
-                    color: Colors.white.withValues(alpha: 0.70),
-                    size: 18,
-                  ),
                 ],
               ),
             ),
-          ],
+          ),
         ),
       ),
-    ),
-    ),
     );
   }
 }
+
+
+

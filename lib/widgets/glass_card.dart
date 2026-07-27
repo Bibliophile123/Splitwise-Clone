@@ -18,10 +18,10 @@ class GlassCard extends StatefulWidget {
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.borderRadius = 18,
-    this.blurSigma = 20,
+    this.blurSigma = 24, // increased blur for softer glass
     this.onTap,
     this.margin = EdgeInsets.zero,
-    this.shadowOpacity = 0.12,
+    this.shadowOpacity = 0.06, // softer shadow
   });
 
   final Widget child;

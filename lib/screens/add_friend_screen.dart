@@ -71,7 +71,7 @@ class _AddFriendScreenState extends State<AddFriendScreen> {
     final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
 
     return CupertinoPageScaffold(
-      backgroundColor: isDark ? CupertinoColors.systemBackground : CupertinoColors.systemGroupedBackground,
+      backgroundColor: CupertinoColors.transparent,
       navigationBar: CupertinoNavigationBar(
         backgroundColor: Colors.transparent,
         border: null,
@@ -254,10 +254,10 @@ class _AddFriendScreenState extends State<AddFriendScreen> {
               Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: CupertinoColors.activeBlue.withValues(alpha: 0.1),
+                  color: const Color(0xFF30D158).withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(CupertinoIcons.person_add_solid, size: 48, color: CupertinoColors.activeBlue),
+                child: const Icon(CupertinoIcons.person_add_solid, size: 48, color: Color(0xFF30D158)),
               ),
               const SizedBox(height: 16),
               const Text(
@@ -336,7 +336,7 @@ class _AddFriendScreenState extends State<AddFriendScreen> {
                             decoration: BoxDecoration(
                               color: const Color(0xFF30D158).withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: const Color(0xFF30D158).withValues(alpha: 0.3)),
+                              border: Border.all(color: const Color.fromARGB(255, 41, 159, 70).withValues(alpha: 0.3)),
                             ),
                             child: const Row(
                               mainAxisSize: MainAxisSize.min,
@@ -356,7 +356,7 @@ class _AddFriendScreenState extends State<AddFriendScreen> {
                               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                               decoration: BoxDecoration(
                                 gradient: const LinearGradient(
-                                  colors: [Color(0xFF32ADE6), Color(0xFF007AFF)],
+                                  colors: [Color(0xFF30D158), Color(0xFF30D158)],
                                 ),
                                 borderRadius: BorderRadius.circular(20),
                               ),
@@ -417,3 +417,4 @@ class _SecondaryActionButton extends StatelessWidget {
     );
   }
 }
+

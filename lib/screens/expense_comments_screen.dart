@@ -102,10 +102,8 @@ class _ExpenseCommentsScreenState extends State<ExpenseCommentsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
-
     return CupertinoPageScaffold(
-      backgroundColor: isDark ? CupertinoColors.systemBackground : CupertinoColors.systemGroupedBackground,
+      backgroundColor: CupertinoColors.transparent,
       navigationBar: const CupertinoNavigationBar(
         backgroundColor: Color(0x00000000),
         middle: Text('Comments'),
@@ -244,3 +242,4 @@ class _CommentTile extends StatelessWidget {
     );
   }
 }
+

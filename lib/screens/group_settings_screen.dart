@@ -311,9 +311,8 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
     return CupertinoPageScaffold(
-      backgroundColor: isDark ? const Color(0xFF000000) : const Color(0xFFF2F2F7),
+      backgroundColor: CupertinoColors.transparent,
       navigationBar: CupertinoNavigationBar(
         middle: const Text('Group Settings'),
         leading: CupertinoButton(
@@ -362,9 +361,7 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
                                   Container(
                                     padding: const EdgeInsets.all(4),
                                     decoration: BoxDecoration(
-                                      color: CupertinoColors.activeBlue.resolveFrom(
-                                        context,
-                                      ),
+                                      color: const Color(0xFF30D158),
                                       shape: BoxShape.circle,
                                       border: Border.all(
                                         color: CupertinoColors.systemBackground
@@ -457,3 +454,4 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
     );
   }
 }
+

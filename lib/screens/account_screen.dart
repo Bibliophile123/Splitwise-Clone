@@ -171,12 +171,11 @@ class _AccountScreenState extends State<AccountScreen> {
     final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
 
     return CupertinoPageScaffold(
-      backgroundColor: isDark ? const Color(0xFF000000) : const Color(0xFFF2F2F7),
+      backgroundColor: CupertinoColors.transparent,
       child: CustomScrollView(
             slivers: [
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: AccountAppBar(
+              SliverToBoxAdapter(
+                  child: AccountAppBar(
                   safeTop: MediaQuery.of(context).padding.top,
                 ),
               ),
@@ -545,45 +544,28 @@ class _Divider extends StatelessWidget {
   }
 }
 
-class AccountAppBar extends SliverPersistentHeaderDelegate {
-  const AccountAppBar({required this.safeTop});
+class AccountAppBar extends StatelessWidget {
+  const AccountAppBar({super.key, required this.safeTop});
 
   final double safeTop;
 
   @override
-  double get maxExtent => safeTop + 60.0;
-  @override
-  double get minExtent => safeTop + 60.0;
-
-  @override
-  bool shouldRebuild(AccountAppBar oldDelegate) => true;
-
-  @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+  Widget build(BuildContext context) {
     final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
     
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: AppColors.pageGradient(context)
-                  .map((c) => c.withValues(alpha: 0.65))
-                  .toList(),
+    return Container(
+      color: CupertinoColors.transparent,
+      padding: EdgeInsets.fromLTRB(16, safeTop + 8, 16, 8),
+      alignment: Alignment.bottomCenter,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppTheme.barColor.resolveFrom(context),
             ),
-            boxShadow: overlapsContent || shrinkOffset > 0 ? [
-              BoxShadow(
-                color: CupertinoColors.black.withValues(alpha: 0.1),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              )
-            ] : null,
-          ),
-          child: Padding(
-            padding: EdgeInsets.only(top: safeTop, left: 16, right: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -605,3 +587,9 @@ class AccountAppBar extends SliverPersistentHeaderDelegate {
     );
   }
 }
+
+
+
+
+
+

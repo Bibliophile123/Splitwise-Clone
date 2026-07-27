@@ -243,12 +243,11 @@ class _ActivityScreenState extends State<ActivityScreen> {
     final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
 
     return CupertinoPageScaffold(
-      backgroundColor: isDark ? const Color(0xFF000000) : const Color(0xFFF2F2F7),
+      backgroundColor: CupertinoColors.transparent,
       child: CustomScrollView(
             slivers: [
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: _ActivityHeaderDelegate(
+              SliverToBoxAdapter(
+                child: _ActivityHeader(
                   safeTop: MediaQuery.of(context).padding.top,
                   currentFilter: _filter,
                   isSearching: _isSearching,
@@ -365,8 +364,8 @@ class _ActivityScreenState extends State<ActivityScreen> {
   }
 }
 
-class _ActivityHeaderDelegate extends SliverPersistentHeaderDelegate {
-  _ActivityHeaderDelegate({
+class _ActivityHeader extends StatelessWidget {
+  const _ActivityHeader({
     required this.safeTop,
     required this.currentFilter,
     required this.isSearching,
@@ -385,33 +384,15 @@ class _ActivityHeaderDelegate extends SliverPersistentHeaderDelegate {
   final VoidCallback onMoreOptionsTap;
 
   @override
-  double get minExtent => safeTop + 115.0; 
-  @override
-  double get maxExtent => safeTop + 115.0;
-
-  @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
-    final t = (shrinkOffset / (maxExtent - minExtent)).clamp(0.0, 1.0);
+  Widget build(BuildContext context) {
+    final t = 0.0;
     
     return ClipRect(
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(sigmaX: 15, sigmaY: 15),
         child: Container(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: AppColors.pageGradient(context)
-                  .map((c) => c.withValues(alpha: 0.65))
-                  .toList(),
-            ),
-            boxShadow: overlapsContent || t > 0 ? [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              )
-            ] : null,
+            color: AppTheme.barColor.resolveFrom(context),
           ),
           padding: EdgeInsets.fromLTRB(0, safeTop + 8, 0, ui.lerpDouble(12, 6, t)!),
           child: Column(
@@ -440,13 +421,6 @@ class _ActivityHeaderDelegate extends SliverPersistentHeaderDelegate {
                                     fontWeight: FontWeight.w800,
                                     letterSpacing: -0.5,
                                     color: CupertinoColors.label.resolveFrom(context),
-                                  ),
-                                ),
-                                Text(
-                                  'Stay up to date with your expenses',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: CupertinoColors.secondaryLabel.resolveFrom(context),
                                   ),
                                 ),
                               ],
@@ -497,9 +471,6 @@ class _ActivityHeaderDelegate extends SliverPersistentHeaderDelegate {
       ),
     );
   }
-
-  @override
-  bool shouldRebuild(covariant _ActivityHeaderDelegate oldDelegate) => true;
 }
 
 class _FilterChip extends StatelessWidget {
@@ -597,138 +568,72 @@ class _ActivityTile extends StatelessWidget {
       subtitleText = formatMoney(item.amount, item.currency);
     }
 
-    final gradIndex = item.id.hashCode % 3;
-    final grad = [
-      [const Color(0xFF64D2FF), const Color(0xFF2998FF)],
-      [const Color(0xFFFF7A96), const Color(0xFFFF4D79)],
-      [const Color(0xFF7AE096), const Color(0xFF4DD86D)],
-    ][gradIndex];
-
-    final iconBg = Colors.white.withValues(alpha: 0.2);
-    final iconColor = Colors.white;
+    final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
+    final iconColor = isDark ? CupertinoColors.white : CupertinoColors.black;
+    final iconBg = (isDark ? CupertinoColors.white : CupertinoColors.black).withValues(alpha: 0.1);
     final iconData = isSettlement ? CupertinoIcons.money_dollar_circle_fill : CupertinoIcons.cart_fill;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: GestureDetector(
         onTap: onTap,
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: grad,
+        child: GlassCard(
+          borderRadius: 24,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: iconBg,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(iconData, color: iconColor, size: 22),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        titleText,
+                        style: TextStyle(
+                          color: CupertinoColors.label.resolveFrom(context),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.3,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        subtitleText,
+                        style: TextStyle(
+                          color: CupertinoColors.secondaryLabel.resolveFrom(context),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        _timeAgo(item.createdAt.toLocal()),
+                        style: TextStyle(
+                          color: CupertinoColors.tertiaryLabel.resolveFrom(context),
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(CupertinoIcons.chevron_right, color: CupertinoColors.tertiaryLabel.resolveFrom(context), size: 16),
+              ],
             ),
-            boxShadow: [
-              BoxShadow(
-                color: grad.first.withValues(alpha: 0.40),
-                blurRadius: 18,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              // Decorative circles
-              Positioned(
-                right: -28,
-                top: -28,
-                child: Container(
-                  width: 120,
-                  height: 120,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.10),
-                      width: 18,
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                right: 28,
-                bottom: -16,
-                child: Container(
-                  width: 60,
-                  height: 60,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withValues(alpha: 0.07),
-                  ),
-                ),
-              ),
-              // Content
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: iconBg,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.5), width: 1.5),
-                      ),
-                      child: Icon(iconData, color: iconColor, size: 22),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            titleText,
-                            style: const TextStyle(
-                              color: CupertinoColors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.3,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            subtitleText,
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.9),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          if (isExpense) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              item.groupName,
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.7),
-                                fontSize: 13,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                          const SizedBox(height: 6),
-                          Text(
-                            _timeAgo(item.createdAt.toLocal()),
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.6),
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
           ),
         ),
       ),

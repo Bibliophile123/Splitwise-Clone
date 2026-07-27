@@ -11,6 +11,7 @@ import 'screens/not_configured_screen.dart';
 import 'screens/splash_screen.dart';
 import 'services/push_service.dart';
 import 'services/supabase_service.dart';
+import 'widgets/animated_background.dart';
 import 'core/deep_link_handler.dart';
 
 /// Root navigator key — allows notification-tap deep-linking from
@@ -85,9 +86,11 @@ class SplitBotApp extends StatelessWidget {
           title: 'SplitBot',
           navigatorKey: rootNavigatorKey,
           theme: theme,
-          builder: (context, child) => ScrollConfiguration(
-            behavior: _AppScrollBehavior(),
-            child: child!,
+          builder: (context, child) => AnimatedAppBackground(
+            child: ScrollConfiguration(
+              behavior: _AppScrollBehavior(),
+              child: child!,
+            ),
           ),
           // Cold-start → SplashScreen → AuthGate → WelcomeScreen or HomeShell
           home: Env.isConfigured

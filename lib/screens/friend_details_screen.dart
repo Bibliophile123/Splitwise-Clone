@@ -234,17 +234,13 @@ class _FriendDetailsScreenState extends State<FriendDetailsScreen> {
     final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
 
     return CupertinoPageScaffold(
-      backgroundColor: isDark ? const Color(0xFF000000) : const Color(0xFFF2F2F7),
+      backgroundColor: CupertinoColors.transparent,
       child: Stack(
         children: [
           Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: AppColors.pageGradient(context),
-                ),
+color: AppTheme.barColor.resolveFrom(context),
               ),
             ),
           ),
@@ -369,7 +365,7 @@ class _FriendDetailsScreenState extends State<FriendDetailsScreen> {
               if (_friendBalance != null && _friendBalance != Decimal.zero) ...[
                 const SizedBox(height: 16),
                 CupertinoButton(
-                  color: CupertinoColors.activeBlue,
+                  color: const Color(0xFF30D158),
                   borderRadius: BorderRadius.circular(20),
                   onPressed: _openSettleUp,
                   child: const Text('Settle Up', style: TextStyle(fontWeight: FontWeight.w600)),
@@ -746,3 +742,4 @@ class _FriendDetailsHeaderDelegate extends SliverPersistentHeaderDelegate {
       balanceString != oldDelegate.balanceString ||
       balanceColor != oldDelegate.balanceColor;
 }
+

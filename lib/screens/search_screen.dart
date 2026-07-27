@@ -124,7 +124,7 @@ class _SearchScreenState extends State<SearchScreen> {
     final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
 
     return CupertinoPageScaffold(
-      backgroundColor: isDark ? CupertinoColors.systemBackground : CupertinoColors.systemGroupedBackground,
+      backgroundColor: CupertinoColors.transparent,
       navigationBar: CupertinoNavigationBar(
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
@@ -286,3 +286,4 @@ class _ResultTile extends StatelessWidget {
     );
   }
 }
+

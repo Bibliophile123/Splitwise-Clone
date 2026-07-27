@@ -9,25 +9,59 @@ abstract final class AppTheme {
   static const Color primary = CupertinoColors.activeGreen;
 
   static const barColor = CupertinoDynamicColor.withBrightness(
-    color: Color(0xCCF9F9F9), // Translucent light
-    darkColor: Color(0xB31D1D1D), // Translucent dark
+    color: Color(0x60F9F9F9), // Highly translucent light
+    darkColor: Color(0x601D1D1D), // Highly translucent dark
+  );
+
+  static const CupertinoTextThemeData textTheme = CupertinoTextThemeData(
+    primaryColor: primary,
+    textStyle: TextStyle(
+      inherit: false,
+      fontFamily: '.SF Pro Text',
+      fontSize: 16,
+      letterSpacing: -0.3,
+      color: CupertinoColors.label,
+      height: 1.4, // Increased line height for easy reading
+    ),
+    navTitleTextStyle: TextStyle(
+      inherit: false,
+      fontFamily: '.SF Pro Display',
+      fontSize: 18,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.5,
+      color: CupertinoColors.label,
+    ),
+    navLargeTitleTextStyle: TextStyle(
+      inherit: false,
+      fontFamily: '.SF Pro Display',
+      fontSize: 34,
+      fontWeight: FontWeight.w800, // Bolder, high contrast
+      letterSpacing: -1.0,
+      color: CupertinoColors.label,
+    ),
   );
 
   static const CupertinoThemeData adaptive = CupertinoThemeData(
     primaryColor: primary,
+    scaffoldBackgroundColor: CupertinoColors.transparent,
     barBackgroundColor: barColor,
+    textTheme: textTheme,
   );
 
   static const CupertinoThemeData light = CupertinoThemeData(
     brightness: Brightness.light,
     primaryColor: primary,
+    scaffoldBackgroundColor: CupertinoColors.transparent,
     barBackgroundColor: Color(0xCCF9F9F9),
+    textTheme: textTheme,
   );
 
   static const CupertinoThemeData dark = CupertinoThemeData(
     brightness: Brightness.dark,
     primaryColor: primary,
+    scaffoldBackgroundColor: CupertinoColors.transparent,
     barBackgroundColor: Color(0xB31D1D1D),
+    textTheme: textTheme,
   );
 }
 

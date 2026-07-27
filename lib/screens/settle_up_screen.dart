@@ -159,10 +159,8 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
-
     return CupertinoPageScaffold(
-      backgroundColor: isDark ? CupertinoColors.systemBackground : CupertinoColors.systemGroupedBackground,
+      backgroundColor: CupertinoColors.transparent,
       navigationBar: CupertinoNavigationBar(
         backgroundColor: const Color(0x00000000),
         middle: const Text('Settle Up'),
@@ -226,3 +224,4 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
     );
   }
 }
+

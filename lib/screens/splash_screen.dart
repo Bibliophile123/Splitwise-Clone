@@ -183,7 +183,7 @@ class _SplashScreenState extends State<SplashScreen>
     return FadeTransition(
       opacity: _exitOpacity,
       child: CupertinoPageScaffold(
-        backgroundColor: isDark ? CupertinoColors.systemBackground : CupertinoColors.systemGroupedBackground,
+        backgroundColor: CupertinoColors.transparent,
         child: SizedBox.expand(
           child: SafeArea(
             child: Column(
@@ -375,3 +375,4 @@ class _SineDot extends StatelessWidget {
     );
   }
 }
+

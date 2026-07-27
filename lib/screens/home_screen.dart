@@ -15,8 +15,6 @@ import '../widgets/widgets.dart';
 
 import 'activity_screen.dart';
 import 'add_expense_screen.dart';
-import 'add_friend_screen.dart';
-import 'create_group_screen.dart';
 import 'group_dashboard_screen.dart';
 import 'notifications_screen.dart';
 
@@ -28,8 +26,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  bool _loading = true;
   String? _error;
+  bool _isLoading = true;
 
   Decimal _totalOwed = Decimal.zero;
   Decimal _totalOwing = Decimal.zero;
@@ -47,8 +45,8 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _loadData() async {
     try {
       setState(() {
-        _loading = true;
         _error = null;
+        _isLoading = true;
       });
 
       final userId = await UserService.currentPublicUserId();
@@ -78,12 +76,17 @@ class _HomeScreenState extends State<HomeScreen> {
       }
       _totalBalance = _totalOwed + _totalOwing;
 
-    } catch (e) {
-      _error = e.toString();
-    } finally {
       if (mounted) {
         setState(() {
-          _loading = false;
+          _isLoading = false;
+        });
+      }
+
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = e.toString();
+          _isLoading = false;
         });
       }
     }
@@ -157,7 +160,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: AppColors.pageGradient(context).first.withValues(alpha: 0.75),
+color: AppTheme.barColor.resolveFrom(context),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -203,12 +206,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: CupertinoColors.activeBlue.withValues(alpha: 0.15),
+                          color: const Color(0xFF30D158).withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
                           CupertinoIcons.bell_fill,
-                          color: CupertinoColors.activeBlue,
+                          color: Color(0xFF30D158),
                           size: 24,
                         ),
                       ),
@@ -256,9 +259,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   color: CupertinoColors.secondaryLabel.resolveFrom(context),
                 ),
               ),
-              Icon(
+              const Icon(
                 CupertinoIcons.chart_pie_fill,
-                color: CupertinoColors.activeBlue.resolveFrom(context),
+                color: Color(0xFF30D158),
                 size: 20,
               ),
             ],
@@ -342,82 +345,34 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildQuickActionItem(
-    BuildContext context, {
-    required IconData icon,
-    required Color color,
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: () {
-          AppHaptics.light();
-          onTap();
-        },
-        child: Column(
+  Widget _buildQuickActionsRow(BuildContext context) {
+    final labelColor = CupertinoColors.label.resolveFrom(context);
+    return GestureDetector(
+      onTap: () {
+        AppHaptics.light();
+        _showAddExpenseActionSheet();
+      },
+      child: GlassCard(
+        margin: EdgeInsets.zero,
+        padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 24),
+        borderRadius: 24,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            GlassCard(
-              borderRadius: 20,
-              padding: const EdgeInsets.all(16),
-              child: Icon(icon, color: color, size: 28),
-            ),
-            const SizedBox(height: 8),
+            Icon(CupertinoIcons.add_circled_solid, color: labelColor, size: 28),
+            const SizedBox(width: 12),
             Text(
-              label,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              'Add Expense',
+              style: TextStyle(
+                fontSize: 18, 
+                fontWeight: FontWeight.bold,
+                color: labelColor,
+                letterSpacing: 0.5,
+              ),
             ),
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildQuickActionsRow(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildQuickActionItem(
-          context,
-          icon: CupertinoIcons.money_dollar,
-          color: CupertinoColors.activeBlue,
-          label: 'Add Expense',
-          onTap: _showAddExpenseActionSheet,
-        ),
-        const SizedBox(width: 12),
-        _buildQuickActionItem(
-          context,
-          icon: CupertinoIcons.person_add_solid,
-          color: CupertinoColors.activeGreen,
-          label: 'Add Friend',
-          onTap: () {
-            Navigator.of(context, rootNavigator: true).push(
-              CupertinoPageRoute(
-                fullscreenDialog: true,
-                builder: (_) => const AddFriendScreen(),
-              ),
-            );
-          },
-        ),
-        const SizedBox(width: 12),
-        _buildQuickActionItem(
-          context,
-          icon: CupertinoIcons.group_solid,
-          color: CupertinoColors.activeOrange,
-          label: 'New Group',
-          onTap: () {
-            Navigator.of(context, rootNavigator: true).push(
-              CupertinoPageRoute(
-                fullscreenDialog: true,
-                builder: (_) => const CreateGroupScreen(),
-              ),
-            );
-          },
-        ),
-      ],
     );
   }
 
@@ -591,49 +546,50 @@ class _HomeScreenState extends State<HomeScreen> {
     final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
 
     return CupertinoPageScaffold(
-      backgroundColor: isDark ? CupertinoColors.systemBackground : CupertinoColors.systemGroupedBackground,
+      backgroundColor: CupertinoColors.transparent,
       child: SafeArea(
         bottom: false,
-        child: _loading
-                ? const Center(child: CupertinoActivityIndicator())
-                : _error != null
-                    ? Center(child: Text('Error: $_error'))
-                    : CustomScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        slivers: [
-                          CupertinoSliverRefreshControl(
-                            onRefresh: _loadData,
-                          ),
-                          SliverPadding(
-                            padding: const EdgeInsets.only(bottom: 120),
-                            sliver: SliverList(
-                              delegate: SliverChildListDelegate([
-                                const SizedBox(height: 16),
-                                _buildTopBar(context, isDark),
-                                const SizedBox(height: 24),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                                  child: _buildBalanceCard(context),
-                                ),
-                                const SizedBox(height: 24),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                                  child: _buildQuickActionsRow(context),
-                                ),
-                                const SizedBox(height: 32),
-                                _buildYourGroups(context),
-                                const SizedBox(height: 32),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                                  child: _buildRecentActivity(context),
-                                ),
-                              ]),
-                            ),
-                          ),
-                        ],
+        child: _error != null
+            ? Center(child: Text('Error: $_error'))
+            : _isLoading 
+                ? const Center(child: CupertinoActivityIndicator(radius: 16))
+                : CustomScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      CupertinoSliverRefreshControl(
+                        onRefresh: _loadData,
                       ),
-          ),
+                  SliverPadding(
+                    padding: const EdgeInsets.only(bottom: 120),
+                    sliver: SliverList(
+                      delegate: SliverChildListDelegate([
+                        const SizedBox(height: 16),
+                        _buildTopBar(context, isDark),
+                        const SizedBox(height: 24),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                          child: _buildBalanceCard(context),
+                        ),
+                        const SizedBox(height: 24),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                          child: _buildQuickActionsRow(context),
+                        ),
+                        const SizedBox(height: 32),
+                        _buildYourGroups(context),
+                        const SizedBox(height: 32),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                          child: _buildRecentActivity(context),
+                        ),
+                      ]),
+                    ),
+                  ),
+                ],
+              ),
+      ),
     );
   }
 }
+
 

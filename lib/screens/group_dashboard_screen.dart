@@ -303,8 +303,7 @@ class _GroupDashboardScreenState extends State<GroupDashboardScreen>
     final safeTop = MediaQuery.of(context).padding.top;
 
     return CupertinoPageScaffold(
-      backgroundColor:
-          isDark ? const Color(0xFF000000) : const Color(0xFFF2F2F7),
+      backgroundColor: CupertinoColors.transparent,
       child: Stack(
         children: [
           // ── Main scroll ────────────────────────────────────────────────────
@@ -559,7 +558,7 @@ class _GroupDashboardScreenState extends State<GroupDashboardScreen>
                 label: 'Total Spent',
                 value: formatMoney(totalSpent, widget.currency),
                 icon: CupertinoIcons.money_dollar_circle_fill,
-                color: const Color(0xFF5E5CE6),
+                color:const Color(0xFF30D158),
                 isDark: isDark,
               ),
             ),
@@ -584,7 +583,7 @@ class _GroupDashboardScreenState extends State<GroupDashboardScreen>
           label: 'Total Expenses',
           value: '${_expenses.length}',
           icon: CupertinoIcons.doc_text_fill,
-          color: const Color(0xFF32ADE6),
+          color:const Color(0xFF30D158),
           isDark: isDark,
           fullWidth: true,
         ),
@@ -1745,7 +1744,7 @@ class _AddExpenseFAB extends StatelessWidget {
         width: extended ? 170 : 52,
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFF34C759), Color(0xFF30D158)],
+            colors: [Color(0xFF30D158), Color(0xFF30D158)],
           ),
           borderRadius: BorderRadius.circular(26),
           boxShadow: [
@@ -1877,8 +1876,7 @@ class _ExpenseDetailPageState extends State<_ExpenseDetailPage> {
     final gradient = _groupGradient(e.description);
 
     return CupertinoPageScaffold(
-      backgroundColor:
-          isDark ? const Color(0xFF000000) : const Color(0xFFF2F2F7),
+      backgroundColor: CupertinoColors.transparent,
       navigationBar: CupertinoNavigationBar(
         backgroundColor: const Color(0x00000000),
         middle: Text(e.description),
@@ -1895,11 +1893,7 @@ class _ExpenseDetailPageState extends State<_ExpenseDetailPage> {
           Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: AppColors.pageGradient(context),
-                ),
+color: AppTheme.barColor.resolveFrom(context),
               ),
             ),
           ),
@@ -2077,3 +2071,4 @@ class _ExpenseDetailPageState extends State<_ExpenseDetailPage> {
     );
   }
 }
+
